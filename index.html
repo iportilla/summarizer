@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Simple Summarizer</title>
+  <style>
+    body { font-family: system-ui, Arial, sans-serif; max-width: 900px; margin: 32px auto; padding: 0 16px; }
+    h1 { margin-bottom: 8px; }
+    .hint { color: #555; margin-top: 0; }
+    textarea { width: 100%; min-height: 180px; padding: 12px; font-size: 16px; }
+    button { padding: 10px 14px; font-size: 16px; cursor: pointer; }
+    .row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; margin: 12px 0; }
+    select { padding: 8px; font-size: 16px; }
+    .card { border: 1px solid #ddd; border-radius: 12px; padding: 14px; background: #fafafa; }
+    .out { white-space: pre-wrap; }
+    .small { font-size: 13px; color: #666; }
+  </style>
+</head>
+<body>
+  <h1>Simple Summarizer</h1>
+  <p class="hint">Paste text, pick a style, click <b>Summarize</b>.</p>
+
+  <div class="card">
+    <label><b>Your text</b></label>
+    <textarea id="inputText" placeholder="Paste your article, notes, or paragraph here..."></textarea>
+
+    <div class="row">
+      <label>
+        <b>Summary style</b>
+        <select id="style">
+          <option value="bullets">Bullet points</option>
+          <option value="paragraph">One paragraph</option>
+          <option value="study">Study notes (key terms + takeaways)</option>
+        </select>
+      </label>
+
+      <label>
+        <b>Length</b>
+        <select id="length">
+          <option value="short">Short</option>
+          <option value="medium" selected>Medium</option>
+          <option value="long">Long</option>
+        </select>
+      </label>
+
+      <button id="summarizeBtn">Summarize</button>
+    </div>
+
+    <p class="small">This page talks to a local server on your computer (not directly to OpenAI).</p>
+  </div>
+
+  <h2>Summary</h2>
+  <div class="card out" id="output">Your summary will appear here.</div>
+
+  <script>
+    const btn = document.getElementById("summarizeBtn");
+    const input = document.getElementById("inputText");
+    const output = document.getElementById("output");
+    const styleSel = document.getElementById("style");
+    const lengthSel = document.getElementById("length");
+
+    const SERVER_URL = "http://127.0.0.1:5050"; // change if you changed PORT
+
+    btn.addEventListener("click", async () => {
+      const text = input.value.trim();
+      if (!text) { output.textContent = "Please paste some text first."; return; }
+
+      output.textContent = "Summarizing…";
+
+      try {
+        const res = await fetch(`${SERVER_URL}/summarize`, {
+          method: "POST",
+          headers: {"Content-Type": "application/json"},
+          body: JSON.stringify({
+            text,
+            style: styleSel.value,
+            length: lengthSel.value
+          })
+        });
+
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Unknown error");
+        output.textContent = data.summary;
+      } catch (err) {
+        output.textContent = "Error: " + err.message +
+          "\n\nTip: Make sure the server is running (python server.py).";
+      }
+    });
+  </script>
+</body>
+</html>

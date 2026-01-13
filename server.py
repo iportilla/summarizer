@@ -1,0 +1,102 @@
+"""Simple Summarizer (Safe Classroom Version)
+
+- Students use a local webpage (index.html).
+- The webpage calls this local Flask server.
+- The server calls the OpenAI API (API key stays on the server side).
+
+Run:
+  pip install -r requirements.txt
+  export OPENAI_API_KEY="sk-..."   # mac/linux
+  # or on Windows PowerShell:
+  #   setx OPENAI_API_KEY "sk-..."
+  python server.py
+
+Then open index.html in your browser.
+"""
+
+import os
+from flask import Flask, request, jsonify
+from flask_cors import CORS
+import requests
+
+app = Flask(__name__)
+CORS(app)
+
+OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
+OPENAI_MODEL = os.getenv("OPENAI_MODEL", "gpt-4.1-mini")
+OPENAI_URL = "https://api.openai.com/v1/responses"
+
+def build_prompt(text: str, style: str, length: str) -> str:
+    length_guide = {
+        "short": "Keep it very short (3–5 bullets or ~3–4 sentences).",
+        "medium": "Keep it moderate length (6–10 bullets or ~6–8 sentences).",
+        "long": "Keep it detailed (10–14 bullets or 2–3 short paragraphs).",
+    }.get(length, "Keep it moderate length.")
+
+    style_guide = {
+        "bullets": "Return bullet points only. No intro.",
+        "paragraph": "Return a single clear paragraph. No bullet points.",
+        "study": "Return: (1) Key terms (3–6), (2) Main ideas (bullets), (3) One takeaway question.",
+    }.get(style, "Return bullet points only. No intro.")
+
+    return f"""You are a helpful tutor for non-technical students.
+Summarize the following text in plain language.
+{length_guide}
+{style_guide}
+
+TEXT:
+{text}
+"""
+
+def extract_output_text(resp_json: dict) -> str:
+    for item in resp_json.get("output", []):
+        for c in item.get("content", []):
+            if c.get("type") == "output_text":
+                return c.get("text", "")
+    return ""
+
+@app.get("/health")
+def health():
+    return {"ok": True, "model": OPENAI_MODEL}
+
+@app.post("/summarize")
+def summarize():
+    if not OPENAI_API_KEY:
+        return jsonify({"error": "Missing OPENAI_API_KEY environment variable."}), 500
+
+    data = request.get_json(force=True)
+    text = (data.get("text") or "").strip()
+    style = (data.get("style") or "bullets").strip()
+    length = (data.get("length") or "medium").strip()
+
+    if not text:
+        return jsonify({"error": "No text provided."}), 400
+
+    prompt = build_prompt(text, style, length)
+
+    try:
+        r = requests.post(
+            OPENAI_URL,
+            headers={
+                "Authorization": f"Bearer {OPENAI_API_KEY}",
+                "Content-Type": "application/json",
+            },
+            json={
+                "model": OPENAI_MODEL,
+                "input": prompt,
+            },
+            timeout=60,
+        )
+        if r.status_code != 200:
+            return jsonify({"error": r.text}), r.status_code
+
+        out = r.json()
+        summary = extract_output_text(out) or "No output received."
+        return jsonify({"summary": summary})
+
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
+
+if __name__ == "__main__":
+    app.run(host="127.0.0.1", port=int(os.getenv("PORT", "5050")), debug=True)
