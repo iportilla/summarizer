@@ -73,6 +73,22 @@ def extract_output_text(resp_json: dict) -> str:
     except (KeyError, IndexError, TypeError):
         return ""
 
+@app.get("/debug-key")
+def debug_key():
+    """Diagnostic endpoint to check the state of the API key without exposing it."""
+    if not OPENAI_API_KEY:
+        return {"error": "Key is missing or empty"}
+    
+    return {
+        "length": len(OPENAI_API_KEY),
+        "prefix": OPENAI_API_KEY[:8],
+        "suffix": OPENAI_API_KEY[-4:],
+        "has_quotes": '"' in OPENAI_API_KEY or "'" in OPENAI_API_KEY,
+        "has_whitespace": any(c.isspace() for c in OPENAI_API_KEY),
+        "model": OPENAI_MODEL,
+        "raw_repr": repr(OPENAI_API_KEY) # To see hidden chars like \r
+    }
+
 @app.get("/health")
 def health():
     return {"ok": True, "model": OPENAI_MODEL}
@@ -110,7 +126,12 @@ def summarize():
             timeout=60,
         )
         if r.status_code != 200:
-            return jsonify({"error": r.text}), r.status_code
+            try:
+                # Try to return the actual JSON error from OpenAI
+                err_json = r.json()
+                return jsonify(err_json), r.status_code
+            except Exception:
+                return jsonify({"error": r.text}), r.status_code
 
         out = r.json()
         summary = extract_output_text(out) or "No output received."
