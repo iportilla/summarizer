@@ -35,6 +35,7 @@ def build_prompt(text: str, style: str, length: str) -> str:
 
     style_guide = {
         "bullets": "Return bullet points only. No intro.",
+        "keypoints": "Return between 1 and 5 key bullet points summarizing the text. No intro or outro.",
         "paragraph": "Return a single clear paragraph. No bullet points.",
         "study": "Return: (1) Key terms (3–6), (2) Main ideas (bullets), (3) One takeaway question.",
     }.get(style, "Return bullet points only. No intro.")

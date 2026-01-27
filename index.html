@@ -1,22 +1,71 @@
 <!doctype html>
 <html lang="en">
+
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Simple Summarizer</title>
   <style>
-    body { font-family: system-ui, Arial, sans-serif; max-width: 900px; margin: 32px auto; padding: 0 16px; }
-    h1 { margin-bottom: 8px; }
-    .hint { color: #555; margin-top: 0; }
-    textarea { width: 100%; min-height: 180px; padding: 12px; font-size: 16px; }
-    button { padding: 10px 14px; font-size: 16px; cursor: pointer; }
-    .row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; margin: 12px 0; }
-    select { padding: 8px; font-size: 16px; }
-    .card { border: 1px solid #ddd; border-radius: 12px; padding: 14px; background: #fafafa; }
-    .out { white-space: pre-wrap; }
-    .small { font-size: 13px; color: #666; }
+    body {
+      font-family: system-ui, Arial, sans-serif;
+      max-width: 900px;
+      margin: 32px auto;
+      padding: 0 16px;
+    }
+
+    h1 {
+      margin-bottom: 8px;
+    }
+
+    .hint {
+      color: #555;
+      margin-top: 0;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 180px;
+      padding: 12px;
+      font-size: 16px;
+    }
+
+    button {
+      padding: 10px 14px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    .row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin: 12px 0;
+    }
+
+    select {
+      padding: 8px;
+      font-size: 16px;
+    }
+
+    .card {
+      border: 1px solid #ddd;
+      border-radius: 12px;
+      padding: 14px;
+      background: #fafafa;
+    }
+
+    .out {
+      white-space: pre-wrap;
+    }
+
+    .small {
+      font-size: 13px;
+      color: #666;
+    }
   </style>
 </head>
+
 <body>
   <h1>Simple Summarizer</h1>
   <p class="hint">Paste text, pick a style, click <b>Summarize</b>.</p>
@@ -30,6 +79,7 @@
         <b>Summary style</b>
         <select id="style">
           <option value="bullets">Bullet points</option>
+          <option value="keypoints">Key points (max 5 bullets)</option>
           <option value="paragraph">One paragraph</option>
           <option value="study">Study notes (key terms + takeaways)</option>
         </select>
@@ -71,7 +121,7 @@
       try {
         const res = await fetch(`${SERVER_URL}/summarize`, {
           method: "POST",
-          headers: {"Content-Type": "application/json"},
+          headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             text,
             style: styleSel.value,
@@ -89,4 +139,5 @@
     });
   </script>
 </body>
+
 </html>
