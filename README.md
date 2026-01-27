@@ -7,10 +7,34 @@ A tiny, student-friendly summarizer app:
 - The server calls the OpenAI API
 - ✅ **No API key in the browser** (safer for classroom use)
 
-## Quickstart
+## Quickstart (Modern - Docker)
+
+The easiest way to run this is using Docker.
+
+### 1) Set your OpenAI API key
+Copy `env.sample` to `.env` and add your key:
+```bash
+cp env.sample .env
+```
+Then edit `.env` and set your `OPENAI_API_KEY`:
+```text
+OPENAI_API_KEY="sk-...your_key..."
+```
+
+### 2) Run with Makefile
+```bash
+make build   # Build the image
+make up      # Start the app
+```
+
+### 3) Open the app
+Visit `http://localhost:5050` in your browser.
+
+---
+
+## Quickstart (Legacy - Local Python)
 
 ### 1) Install dependencies
-
 ```bash
 pip install -r requirements.txt
 ```
@@ -38,8 +62,7 @@ Check:
 - `http://127.0.0.1:5050/health`
 
 ### 4) Open the app
-
-Open `index.html` in your browser. Paste text → choose style/length → **Summarize**.
+Open `index.html` in your browser or visit `http://localhost:5050`.
 
 ## Change port (if needed)
 
