@@ -22,9 +22,22 @@ import requests
 app = Flask(__name__, static_folder=".", static_url_path="")
 CORS(app)
 
-OPENAI_API_KEY = (os.getenv("OPENAI_API_KEY") or "").strip().strip('"').strip("'")
-OPENAI_MODEL = os.getenv("OPENAI_MODEL", "gpt-4o-mini")
+def get_clean_env(name: str, default: str = "") -> str:
+    val = (os.getenv(name) or default).strip()
+    # Remove one or more layers of quotes and extra whitespace
+    while len(val) > 1 and ((val[0] == val[-1] and val[0] in ('"', "'")) or val[0].isspace() or val[-1].isspace()):
+        val = val.strip().strip('"').strip("'").strip()
+    return val
+
+OPENAI_API_KEY = get_clean_env("OPENAI_API_KEY")
+OPENAI_MODEL = get_clean_env("OPENAI_MODEL", "gpt-4o-mini")
 OPENAI_URL = "https://api.openai.com/v1/chat/completions"
+
+print(f"DEBUG: Using model={OPENAI_MODEL}")
+if OPENAI_API_KEY:
+    print(f"DEBUG: OPENAI_API_KEY detected (length={len(OPENAI_API_KEY)}, prefix={OPENAI_API_KEY[:10]}..., suffix=...{OPENAI_API_KEY[-4:]})")
+else:
+    print("DEBUG: OPENAI_API_KEY is MISSING or EMPTY")
 
 @app.get("/")
 def index():
