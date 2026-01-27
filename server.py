@@ -33,12 +33,6 @@ OPENAI_API_KEY = get_clean_env("OPENAI_API_KEY")
 OPENAI_MODEL = get_clean_env("OPENAI_MODEL", "gpt-4o-mini")
 OPENAI_URL = "https://api.openai.com/v1/chat/completions"
 
-print(f"DEBUG: Using model={OPENAI_MODEL}")
-if OPENAI_API_KEY:
-    print(f"DEBUG: OPENAI_API_KEY detected (length={len(OPENAI_API_KEY)}, prefix={OPENAI_API_KEY[:10]}..., suffix=...{OPENAI_API_KEY[-4:]})")
-else:
-    print("DEBUG: OPENAI_API_KEY is MISSING or EMPTY")
-
 @app.get("/")
 def index():
     return app.send_static_file("index.html")
@@ -72,22 +66,6 @@ def extract_output_text(resp_json: dict) -> str:
         return resp_json["choices"][0]["message"]["content"].strip()
     except (KeyError, IndexError, TypeError):
         return ""
-
-@app.get("/debug-key")
-def debug_key():
-    """Diagnostic endpoint to check the state of the API key without exposing it."""
-    if not OPENAI_API_KEY:
-        return {"error": "Key is missing or empty"}
-    
-    return {
-        "length": len(OPENAI_API_KEY),
-        "prefix": OPENAI_API_KEY[:8],
-        "suffix": OPENAI_API_KEY[-4:],
-        "has_quotes": '"' in OPENAI_API_KEY or "'" in OPENAI_API_KEY,
-        "has_whitespace": any(c.isspace() for c in OPENAI_API_KEY),
-        "model": OPENAI_MODEL,
-        "raw_repr": repr(OPENAI_API_KEY) # To see hidden chars like \r
-    }
 
 @app.get("/health")
 def health():
