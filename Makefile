@@ -18,7 +18,10 @@ help:
 build:
 	docker build -t $(IMAGE_NAME) .
 
-run:
+build-nocache:
+	docker build --no-cache -t $(IMAGE_NAME) .
+
+run: stop
 	docker run -d -p $(PORT):$(PORT) --name $(CONTAINER_NAME) --env-file .env $(IMAGE_NAME)
 	@echo "App running at http://localhost:$(PORT)"
 
