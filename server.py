@@ -19,12 +19,16 @@ from flask import Flask, request, jsonify
 from flask_cors import CORS
 import requests
 
-app = Flask(__name__)
+app = Flask(__name__, static_folder=".", static_url_path="")
 CORS(app)
 
-OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
-OPENAI_MODEL = os.getenv("OPENAI_MODEL", "gpt-4.1-mini")
+OPENAI_API_KEY = (os.getenv("OPENAI_API_KEY") or "").strip().strip('"').strip("'")
+OPENAI_MODEL = os.getenv("OPENAI_MODEL", "gpt-4o-mini")
 OPENAI_URL = "https://api.openai.com/v1/responses"
+
+@app.get("/")
+def index():
+    return app.send_static_file("index.html")
 
 def build_prompt(text: str, style: str, length: str) -> str:
     length_guide = {
@@ -99,4 +103,4 @@ def summarize():
 
 
 if __name__ == "__main__":
-    app.run(host="127.0.0.1", port=int(os.getenv("PORT", "5050")), debug=True)
+    app.run(host="0.0.0.0", port=int(os.getenv("PORT", "5050")), debug=True)
