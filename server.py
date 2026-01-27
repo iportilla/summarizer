@@ -24,7 +24,7 @@ CORS(app)
 
 OPENAI_API_KEY = (os.getenv("OPENAI_API_KEY") or "").strip().strip('"').strip("'")
 OPENAI_MODEL = os.getenv("OPENAI_MODEL", "gpt-4o-mini")
-OPENAI_URL = "https://api.openai.com/v1/responses"
+OPENAI_URL = "https://api.openai.com/v1/chat/completions"
 
 @app.get("/")
 def index():
@@ -54,11 +54,11 @@ TEXT:
 """
 
 def extract_output_text(resp_json: dict) -> str:
-    for item in resp_json.get("output", []):
-        for c in item.get("content", []):
-            if c.get("type") == "output_text":
-                return c.get("text", "")
-    return ""
+    """Extracts text from the OpenAI Chat Completions response format."""
+    try:
+        return resp_json["choices"][0]["message"]["content"].strip()
+    except (KeyError, IndexError, TypeError):
+        return ""
 
 @app.get("/health")
 def health():
@@ -88,7 +88,11 @@ def summarize():
             },
             json={
                 "model": OPENAI_MODEL,
-                "input": prompt,
+                "messages": [
+                    {"role": "system", "content": "You are a helpful tutor for non-technical students."},
+                    {"role": "user", "content": prompt}
+                ],
+                "temperature": 0.7,
             },
             timeout=60,
         )

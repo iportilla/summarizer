@@ -25,3 +25,11 @@ API_KEY = (os.getenv("KEY") or "").strip().strip('"').strip("'")
 ## 5. Security by Default
 **Problem**: Risk of accidental exposure of API keys.
 **Lesson**: Implementing defensive configurations (`.gitignore` and `env.sample`) *before* the first push to a public repository is essential. Never rely on manual deletion after a commit has been made.
+
+## 6. Relative Paths in Containerized Web Apps
+**Problem**: The frontend failed to fetch from the backend with a "Failed to fetch" error because it was hardcoded to `127.0.0.1:5050`, which only works if the browser and server share the same precise loopback address (often failing in Docker or when accessed via different IP addresses).
+**Lesson**: Using relative paths (e.g., `/summarize`) ensures the frontend always reaches the backend regardless of how the user accesses the container (localhost, server IP, or custom port).
+
+## 7. API Endpoint & Payload Compatibility
+**Problem**: Using the wrong OpenAI endpoint (`v1/responses`) for a Chat Completion model (`gpt-4o-mini`) resulted in `invalid_api_key` errors, even with a valid key.
+**Lesson**: Authentication errors aren't always about the key itself—they can be a side effect of sending an incorrectly structured payload to the wrong API endpoint. Always match the model to its specific API specification (e.g., `v1/chat/completions` for Chat models).

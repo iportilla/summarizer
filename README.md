@@ -38,7 +38,7 @@ make up      # Start the app
 ```
 
 ### 3) Open the app
-Visit `http://localhost:5050` in your browser.
+Visit `http://localhost:5050` in your browser. (The page is served by the container).
 
 ---
 
@@ -84,13 +84,13 @@ Open `index.html` in your browser or visit `http://localhost:5050`.
 - **Adjustable Length**: Short, Medium, Long.
 
 ## Change port (if needed)
+The application uses the `PORT` environment variable (default: `5050`).
 
-```bash
-export PORT=5051
-python server.py
-```
+To run on a different port (e.g., 5051):
+- **Docker**: Update `PORT` in `Makefile` or `docker-compose.yml`.
+- **Local**: `export PORT=5051` then run `python server.py`.
 
-Then update `SERVER_URL` in `index.html` to `http://127.0.0.1:5051`.
+*Note: Since the app uses relative paths, you do NOT need to update any URLs in `index.html`.*
 
 ## Notes
 - Default model: `gpt-4o-mini` (override with `OPENAI_MODEL`)
