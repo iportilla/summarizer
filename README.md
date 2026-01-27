@@ -7,6 +7,16 @@ A tiny, student-friendly summarizer app:
 - The server calls the OpenAI API
 - ✅ **No API key in the browser** (safer for classroom use)
 
+## Architecture
+
+```mermaid
+graph TD
+    A[index.html] -- "POST /summarize (text, style, length)" --> B[server.py]
+    B -- "OpenAI API Call" --> C[OpenAI GPT-4o-mini]
+    C -- "JSON Response" --> B
+    B -- "JSON Response (summary)" --> A
+```
+
 ## Quickstart (Modern - Docker)
 
 The easiest way to run this is using Docker.
@@ -64,6 +74,15 @@ Check:
 ### 4) Open the app
 Open `index.html` in your browser or visit `http://localhost:5050`.
 
+## Features
+
+- **Summary Styles**:
+  - Bullet points
+  - Key points (max 5 bullets)
+  - One paragraph
+  - Study notes (key terms + takeaways)
+- **Adjustable Length**: Short, Medium, Long.
+
 ## Change port (if needed)
 
 ```bash
@@ -74,7 +93,7 @@ python server.py
 Then update `SERVER_URL` in `index.html` to `http://127.0.0.1:5051`.
 
 ## Notes
-- Default model: `gpt-4.1-mini` (override with `OPENAI_MODEL`)
+- Default model: `gpt-4o-mini` (override with `OPENAI_MODEL`)
 - Designed for non-technical students; minimal UI and workflow.
 
 ## License
