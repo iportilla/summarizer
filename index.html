@@ -1,22 +1,71 @@
 <!doctype html>
 <html lang="en">
+
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Simple Summarizer</title>
   <style>
-    body { font-family: system-ui, Arial, sans-serif; max-width: 900px; margin: 32px auto; padding: 0 16px; }
-    h1 { margin-bottom: 8px; }
-    .hint { color: #555; margin-top: 0; }
-    textarea { width: 100%; min-height: 180px; padding: 12px; font-size: 16px; }
-    button { padding: 10px 14px; font-size: 16px; cursor: pointer; }
-    .row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; margin: 12px 0; }
-    select { padding: 8px; font-size: 16px; }
-    .card { border: 1px solid #ddd; border-radius: 12px; padding: 14px; background: #fafafa; }
-    .out { white-space: pre-wrap; }
-    .small { font-size: 13px; color: #666; }
+    body {
+      font-family: system-ui, Arial, sans-serif;
+      max-width: 900px;
+      margin: 32px auto;
+      padding: 0 16px;
+    }
+
+    h1 {
+      margin-bottom: 8px;
+    }
+
+    .hint {
+      color: #555;
+      margin-top: 0;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 180px;
+      padding: 12px;
+      font-size: 16px;
+    }
+
+    button {
+      padding: 10px 14px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    .row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin: 12px 0;
+    }
+
+    select {
+      padding: 8px;
+      font-size: 16px;
+    }
+
+    .card {
+      border: 1px solid #ddd;
+      border-radius: 12px;
+      padding: 14px;
+      background: #fafafa;
+    }
+
+    .out {
+      white-space: pre-wrap;
+    }
+
+    .small {
+      font-size: 13px;
+      color: #666;
+    }
   </style>
 </head>
+
 <body>
   <h1>Simple Summarizer</h1>
   <p class="hint">Paste text, pick a style, click <b>Summarize</b>.</p>
@@ -61,7 +110,8 @@
     const styleSel = document.getElementById("style");
     const lengthSel = document.getElementById("length");
 
-    const SERVER_URL = "http://127.0.0.1:5050"; // change if you changed PORT
+    // Use relative path so it works regardless of how the page is accessed (host/port)
+    const API_URL = "/summarize";
 
     btn.addEventListener("click", async () => {
       const text = input.value.trim();
@@ -70,9 +120,9 @@
       output.textContent = "Summarizing…";
 
       try {
-        const res = await fetch(`${SERVER_URL}/summarize`, {
+        const res = await fetch(API_URL, {
           method: "POST",
-          headers: {"Content-Type": "application/json"},
+          headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             text,
             style: styleSel.value,
@@ -81,13 +131,15 @@
         });
 
         const data = await res.json();
-        if (!res.ok) throw new Error(data.error || "Unknown error");
+        if (!res.ok) throw new Error(data.error || "Server error: " + res.status);
         output.textContent = data.summary;
       } catch (err) {
-        output.textContent = "Error: " + err.message +
-          "\n\nTip: Make sure the server is running (python server.py).";
+        console.error("Fetch error:", err);
+        output.innerHTML = `<b style="color:red">Error: ${err.message}</b>` +
+          "\n\nTip: Make sure the server is healthy at `/health` and running (python server.py).";
       }
     });
   </script>
 </body>
+
 </html>
